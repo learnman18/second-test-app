@@ -17,6 +17,29 @@ interface CreateStoreResponse {
   };
 }
 
+export interface Store {
+  store_id: number;
+  store_name: string;
+  store_email: string | null;
+  location: string | null;
+  user: {
+    user_id: number;
+    user_name: string;
+    user_email: string;
+  } | null;
+}
+export interface StorePagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface PaginatedStores {
+  data: Store[];
+  pagination: StorePagination;
+}
+
 export const createStore = async (storeData: CreateStoreData, token: string): Promise<CreateStoreResponse> => {
   // console.log("storeData", storeData, "API_BASE_URL", API_BASE_URL);
   return apiRequest<CreateStoreResponse>(`${API_BASE_URL}/store`, {
@@ -32,18 +55,6 @@ export const createStore = async (storeData: CreateStoreData, token: string): Pr
     }),
   });
 };
-
-export interface Store {
-  store_id: number;
-  store_name: string;
-  store_email: string | null;
-  location: string | null;
-  user: {
-    user_id: number;
-    user_name: string;
-    user_email: string;
-  } | null;
-}
 
 export const updateStore = (
   id: number,
@@ -63,8 +74,8 @@ export const updateStore = (
   );
 };
 
-export const getStores = async (token: string, signal?: AbortSignal): Promise<Store[]> => {
-  return apiRequest<Store[]>(`${API_BASE_URL}/store`, {
+export const getStores = async (token: string, page: number, limit: number, signal?: AbortSignal): Promise<PaginatedStores> => {
+  return apiRequest<PaginatedStores>(`${API_BASE_URL}/store?page=${page}&limit=${limit}`, {
     method: 'GET',
     token,
     signal,

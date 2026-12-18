@@ -15,7 +15,17 @@ import { useDeleteStore } from '../hooks/useDeleteStore';
 const StoresPages = () => {
   const { token, userId } = useAuth();
   const [selectedStore, setSelectedStore] = useState<Store | null>(null);
-  const { data: stores, isPending, isFetching, isError, error } = useStores(token ?? '', userId);
+  const [page, setPage] = useState(1);
+  const limit = 1;
+  const { data: paginatedStores, isPending, isFetching, isError, error } = useStores(
+    token ?? '',
+    userId,
+    page,
+    limit
+  );
+  const stores = paginatedStores?.data;
+  const totalPages = paginatedStores?.pagination.totalPages ?? 0;
+  const total = paginatedStores?.pagination.total ?? 0;
   // const { stores, isLoading, apiError } = useStores(token ?? '', refreshKey);
   const deleteStoreMutation = useDeleteStore();
 
@@ -133,9 +143,9 @@ const StoresPages = () => {
 
             {selectedStore?.store_id === store.store_id && (
               <StoreEditForm
-                key={selectedStore.store_id}
-                storeId={selectedStore.store_id}
-                initialValues={getInitialValues(selectedStore)}
+                key={store.store_id}
+                storeId={store.store_id}
+                initialValues={getInitialValues(store)}
                 onCancel={() => setSelectedStore(null)}
                 onUpdated={() => setSelectedStore(null)}
               />
@@ -182,6 +192,28 @@ const StoresPages = () => {
         ))
       )}
       */}
+
+      {totalPages > 0 && (
+        <div>
+          <p>
+            Page {page} of {totalPages} | Total stores: {total}
+          </p>
+
+          <button
+            onClick={() => setPage((prev) => prev - 1)}
+            disabled={page === 1 || isFetching}
+          >
+            Previous
+          </button>
+
+          <button
+            onClick={() => setPage((prev) => prev + 1)}
+            disabled={page === totalPages || isFetching}
+          >
+            Next
+          </button>
+        </div>
+      )}
     </section>
   );
 };

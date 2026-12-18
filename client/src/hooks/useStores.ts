@@ -3,16 +3,16 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { getStores } from '../api/storeApi';
-import type { Store } from '../api/storeApi';
+import type { PaginatedStores } from '../api/storeApi';
 import { storeKeys } from '../queryKeys/storeKeys';
 
-export const useStores = (token: string, userId: number | null) => {
-  return useQuery<Store[], Error>({
+export const useStores = (token: string, userId: number | null, page: number, limit: number) => {
+  return useQuery<PaginatedStores, Error>({
     queryKey: userId
-      ? storeKeys.lists(userId)
+      ? storeKeys.list(userId, { page, limit })
       : ['stores', 'list', 'no-user'],
 
-    queryFn: () => getStores(token),
+    queryFn: ({ signal }) => getStores(token, page, limit, signal),
 
     enabled: Boolean(token && userId),
   });
