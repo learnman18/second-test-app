@@ -8,10 +8,30 @@ const {
 
 const getStore = async (req, res) => {
   try {
-    const stores = await getStoreService(req.user.userId);
-    res.status(200).json(stores);
+    const page = Number(req.query.page) || 1;
+    const limit = Number(req.query.limit) || 5;
+
+    if (
+      !Number.isInteger(page) ||
+      !Number.isInteger(limit) ||
+      page < 1 ||
+      limit < 1 ||
+      limit > 100
+    ) {
+      return res.status(400).json({
+        message: 'Invalid pagination parameters',
+      });
+    }
+
+    const stores = await getStoreService(
+      req.user.userId,
+      page,
+      limit
+    );
+
+    return res.status(200).json(stores);
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
       message: 'Error fetching stores',
       error: error.message,
     });

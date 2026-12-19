@@ -1,20 +1,32 @@
 
 //React query code replaced with below commented out custom hook code.
 
-import { useQuery } from '@tanstack/react-query';
+/* why we are using - keepPreviousData
+currently when we click on next button in StoresPages.tsx see the data,
+1.The page state changes. 
+2.The query key changes.
+3.Tenstack query starts fetching the next page.
+4.The pervious page's data may disappear while the new request is pending
+This can cause the UI to briefly show an empty list or loading indicator.
+TanStack Query provides a solution: placeholderData: keepPreviousData.
+
+so basically when we click on next page instead of showing loader or empty page we can display the previous data until loading is happening
+*/
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { getStores } from '../api/storeApi';
-import type { Store } from '../api/storeApi';
+import type { PaginatedStores } from '../api/storeApi';
 import { storeKeys } from '../queryKeys/storeKeys';
 
-export const useStores = (token: string, userId: number | null) => {
-  return useQuery<Store[], Error>({
+export const useStores = (token: string, userId: number | null, page: number, limit: number) => {
+  return useQuery<PaginatedStores, Error>({
     queryKey: userId
-      ? storeKeys.lists(userId)
+      ? storeKeys.list(userId, { page, limit })
       : ['stores', 'list', 'no-user'],
 
-    queryFn: () => getStores(token),
+    queryFn: ({ signal }) => getStores(token, page, limit, signal),
 
     enabled: Boolean(token && userId),
+    placeholderData: keepPreviousData,
   });
 };
 
