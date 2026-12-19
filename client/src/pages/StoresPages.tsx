@@ -17,12 +17,7 @@ const StoresPages = () => {
   const [selectedStore, setSelectedStore] = useState<Store | null>(null);
   const [page, setPage] = useState(1);
   const limit = 1;
-  const { data: paginatedStores, isPending, isFetching, isError, error } = useStores(
-    token ?? '',
-    userId,
-    page,
-    limit
-  );
+  const { data: paginatedStores, isPending, isFetching, isError, error, isPlaceholderData } = useStores(token ?? '', userId, page, limit);
   const stores = paginatedStores?.data;
   const totalPages = paginatedStores?.pagination.totalPages ?? 0;
   const total = paginatedStores?.pagination.total ?? 0;
@@ -133,7 +128,6 @@ const StoresPages = () => {
               }
               deleteDisabled={deleteStoreMutation.isPending}
             />
-
             <button
               type="button"
               onClick={() => setSelectedStore(store)}
@@ -153,6 +147,9 @@ const StoresPages = () => {
           </div>
         ))
       }
+      {isPlaceholderData && (
+        <p>Loading page {page}...</p>
+      )}
 
       {/*
       {deleteError && <p role="alert">{deleteError}</p>}
