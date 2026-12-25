@@ -342,4 +342,25 @@ describe('StoresPages', () => {
       screen.getByText('ABC')
     ).toBeInTheDocument();
   });
+  it('should not delete a store when deletion is cancelled', async () => {
+    const user = userEvent.setup();
+
+    vi.spyOn(window, 'confirm').mockReturnValue(false);
+
+    vi.mocked(getStores).mockResolvedValue(createPaginatedResponse([mockStore1]));
+
+    renderStoresPage();
+
+    await screen.findByText('ABC');
+
+    await user.click(screen.getByRole('button', { name: 'Delete' }));
+
+    expect(window.confirm).toHaveBeenCalledWith(
+      'Are you sure you want to delete this store?'
+    );
+
+    expect(deleteStore).not.toHaveBeenCalled();
+
+    expect(screen.getByText('ABC')).toBeInTheDocument();
+  });
 });
