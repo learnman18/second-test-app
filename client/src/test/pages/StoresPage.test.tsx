@@ -35,7 +35,7 @@ vi.mock('../../context/useAuth', () => ({
 
 // Mock edit form because this suite focuses on the Stores page.
 vi.mock('../../components/StoreEditForm', () => ({
-  StoreEditForm: () => <div>Edit Store Form</div>,
+  StoreEditForm: () => <div>Edit Store</div>,
 }));
 
 const mockStore1 = {
@@ -362,5 +362,152 @@ describe('StoresPages', () => {
     expect(deleteStore).not.toHaveBeenCalled();
 
     expect(screen.getByText('ABC')).toBeInTheDocument();
+  });
+  it('should delete a store and refetch the stores list', async () => {
+    const user = userEvent.setup();
+
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+    vi.mocked(getStores)
+      .mockResolvedValueOnce(createPaginatedResponse([mockStore1]))
+      .mockResolvedValueOnce(createPaginatedResponse([]));
+
+    vi.mocked(deleteStore).mockResolvedValue(undefined);
+
+    renderStoresPage();
+
+    await screen.findByText('ABC');
+
+    await user.click(screen.getByRole('button', { name: 'Delete' }));
+
+    expect(deleteStore).toHaveBeenCalledWith(1, 'test-token');
+
+    expect(
+      await screen.findByText(
+        'No stores found. Create your first store!'
+      )
+    ).toBeInTheDocument();
+
+    expect(getStores).toHaveBeenCalledTimes(2);
+  });
+  it('should delete a store and refetch the stores list', async () => {
+    const user = userEvent.setup();
+
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+    vi.mocked(getStores)
+      .mockResolvedValueOnce(createPaginatedResponse([mockStore1]))
+      .mockResolvedValueOnce(createPaginatedResponse([]));
+
+    vi.mocked(deleteStore).mockResolvedValue(undefined);
+
+    renderStoresPage();
+
+    await screen.findByText('ABC');
+
+    await user.click(screen.getByRole('button', { name: 'Delete' }));
+
+    expect(deleteStore).toHaveBeenCalledWith(1, 'test-token');
+
+    expect(
+      await screen.findByText('No stores found. Create your first store!')
+    ).toBeInTheDocument();
+
+    expect(getStores).toHaveBeenCalledTimes(2);
+  });
+  it('should display an error when store deletion fails', async () => {
+    const user = userEvent.setup();
+
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+    vi.mocked(getStores).mockResolvedValue(createPaginatedResponse([mockStore1]));
+
+    vi.mocked(deleteStore).mockRejectedValue(
+      new Error('Failed to delete store')
+    );
+
+    renderStoresPage();
+
+    await screen.findByText('ABC');
+
+    await user.click(screen.getByRole('button', { name: 'Delete' }));
+
+    expect(
+      await screen.findByRole('alert')
+    ).toHaveTextContent('Failed to delete store');
+
+    expect(screen.getByText('ABC')).toBeInTheDocument();
+  });
+  it('should fetch and display the next page when Next is clicked', async () => {
+    const user = userEvent.setup();
+
+    const mockPaginatedResponse = {
+      data: [mockStore1],
+      pagination: {
+        page: 1,
+        limit: 1,
+        total: 2,
+        totalPages: 2,
+      },
+    };
+
+    const secondPageResponse = {
+      data: [
+        {
+          ...mockStore2,
+          store_id: 2,
+          store_name: 'XYZ',
+        },
+      ],
+      pagination: {
+        page: 2,
+        limit: 1,
+        total: 2,
+        totalPages: 2,
+      },
+    };
+
+    vi.mocked(getStores)
+      .mockResolvedValueOnce(mockPaginatedResponse)
+      .mockResolvedValueOnce(secondPageResponse);
+
+    renderStoresPage();
+
+    await screen.findByText('ABC');
+
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+
+    expect(await screen.findByText('XYZ')).toBeInTheDocument();
+
+    expect(getStores).toHaveBeenCalledWith(
+      'test-token',
+      2,
+      1,
+      expect.any(AbortSignal)
+    );
+
+    expect(screen.getByText(/Page\s*2\s*of\s*2/)).toBeInTheDocument();
+  });
+  it('should open the edit form when Edit is clicked', async () => {
+    const user = userEvent.setup();
+
+    const mockPaginatedResponse = {
+      data: [mockStore1],
+      pagination: {
+        page: 1,
+        limit: 1,
+        total: 2,
+        totalPages: 2,
+      },
+    };
+    vi.mocked(getStores).mockResolvedValue(mockPaginatedResponse);
+
+    renderStoresPage();
+
+    await screen.findByText('ABC');
+
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+
+    expect(screen.getByText('Edit Store')).toBeInTheDocument();
   });
 });
