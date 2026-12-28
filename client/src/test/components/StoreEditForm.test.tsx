@@ -169,6 +169,31 @@ describe('StoreEditForm', () => {
     );
   });
 
+  // Test 6
+  it('should display an error when the update fails', () => {
+    vi.mocked(useUpdateStore).mockReturnValue(
+      createMockMutation({
+        isError: true,
+        isIdle: false,
+        status: 'error',
+        error: new Error('Failed to update store'),
+      }) as ReturnType<typeof useUpdateStore>
+    );
+
+    render(
+      <StoreEditForm
+        storeId={1}
+        initialValues={mockInitialValues}
+        onCancel={vi.fn()}
+        onUpdated={vi.fn()}
+      />
+    );
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Failed to update store'
+    );
+  });
+
   // Test 7
   it('should call onCancel when Cancel is clicked', async () => {
     const user = userEvent.setup();
@@ -216,5 +241,47 @@ describe('StoreEditForm', () => {
     ).toBeDisabled();
 
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+  });
+  // Test 8
+  it('should disable buttons and show Updating while mutation is pending', () => {
+    vi.mocked(useUpdateStore).mockReturnValue(
+      createMockMutation({
+        isPending: true,
+        isIdle: false,
+        status: 'pending',
+      }) as ReturnType<typeof useUpdateStore>
+    );
+
+    render(
+      <StoreEditForm
+        storeId={1}
+        initialValues={mockInitialValues}
+        onCancel={vi.fn()}
+        onUpdated={vi.fn()}
+      />
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'Updating...' })
+    ).toBeDisabled();
+
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+  });
+  it('should not submit when email format is invalid', async () => {
+    const user = userEvent.setup();
+
+    renderStoreEditForm();
+
+    const emailInput = screen.getByLabelText('Store Email');
+
+    await user.clear(emailInput);
+    await user.type(emailInput, 'invalid-email');
+
+    await user.click(
+      screen.getByRole('button', { name: 'Update Store' })
+    );
+
+    expect(emailInput).toBeInvalid();
+    expect(mockMutate).not.toHaveBeenCalled();
   });
 });

@@ -7,7 +7,7 @@ import { jwtDecode } from 'jwt-decode';
 
 
 interface DecodedToken {
-  userId?: undefined;
+  userId?: unknown;
 }
 
 //we are using this function and jwtDecode to decode the jwt token and get the userId from it, so we can use this funciton so user A won't see user B's cached data.
