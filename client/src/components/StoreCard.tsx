@@ -20,7 +20,7 @@ const StoreCard = ({
 }: StoreCardProps) => {
   return (
     <article className="store-card">
-      <h3>{storeName} Store</h3>
+      <h3>{storeName}</h3>
 
       <p>Location: {location}</p>
 
