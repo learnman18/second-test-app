@@ -2,6 +2,7 @@ const fs = require('fs');
 const prisma = require('../../config/prisma');
 const AppError = require('../utils/AppError');
 const bcrypt = require('bcrypt');
+const { uploadToS3, deleteFromS3 } = require('../services/s3Service');
 
 //page and limit is query params for pagination, we will use them to get the users in pages, currently hardcoded from controller file, we can check.
 const getUsers = async ({ page, limit, sortBy, order, search }) => {
@@ -63,11 +64,14 @@ const getUsers = async ({ page, limit, sortBy, order, search }) => {
 //   });
 // };
 
-const getUserById = async (id) => {
-  const userId = Number(id);
+const getUserById = async (id, userId) => {
+  const requestedUserId = Number(id);
 
   if (Number.isNaN(userId)) {
     throw new Error('Invalid user ID');
+  }
+  if (requestedUserId !== userId) {
+    throw new AppError('Unauthorized access', 403);
   }
 
   return prisma.user.findUnique({
@@ -78,7 +82,7 @@ const getUserById = async (id) => {
     //     select: { stores: true }
     //   }
     // },
-    where: { user_id: userId },
+    where: { user_id: requestedUserId },
     select: {
       user_id: true,
       user_name: true,
@@ -227,7 +231,7 @@ const changeMyPasswordService = async (userId, currentPassword, newPassword) => 
 
 }
 
-const uploadProfileImage = async (id, imagePath) => {
+const uploadProfileImage = async (id, file) => {
   const userId = Number(id);
 
   if (Number.isNaN(userId)) {
@@ -240,39 +244,37 @@ const uploadProfileImage = async (id, imagePath) => {
     }
   });
 
-  const oldImagePath = existingUser.profile_image;
-
   if (!existingUser) {
     throw new Error('User not found');
   }
 
-  console.log(
-    'Old profile image:',
-    existingUser.profile_image
-  );
+  // Keep the old S3 object key
+  const oldImageKey = existingUser.profile_image;
+  // Upload image to S3
+  const imageKey = await uploadToS3(file);
+  // console.log('imageKey', imageKey);
 
-  //image upload/update logic.
-  const updateUser = prisma.user.update({
+  // Save S3 object key in database
+  const updatedUser = await prisma.user.update({
     where: {
       user_id: userId
     },
     data: {
-      profile_image: imagePath
-    }
+      profile_image: imageKey
+    },
+    select: {
+      user_id: true,
+      user_name: true,
+      user_email: true,
+      user_role: true,
+      profile_image: true,
+    },
   });
-
-  //deleting the image if it exists, so that we don't have multiple images stored for the same user and also to save storage space.
-  if (oldImagePath) {
-    fs.unlink(oldImagePath, (err) => {
-      if (err) {
-        console.error('Error deleting old profile image:', err);
-      } else {
-        console.log('Old profile image deleted successfully');
-      }
-    });
+  // Delete old image after successful database update
+  if (oldImageKey) {
+    await deleteFromS3(oldImageKey);
   }
-
-  return updateUser;
+  return updatedUser;
 };
 
 const createUserWithStore = async () => {

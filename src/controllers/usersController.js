@@ -9,6 +9,7 @@ const {
   updateMyProfileService,
   changeMyPasswordService
 } = require('../services/usersService');
+const { getS3SignedUrl } = require('../services/s3Service');
 const AppError = require('../utils/AppError');
 
 //here we are not using next() because we are handling errors in the controller itself and sending appropriate responses to the client.
@@ -58,7 +59,7 @@ const getUsers = async (req, res) => {
 
 const getUserById = async (req, res, next) => {
   try {
-    const user = await getUserByIdService(req.params.id);
+    const user = await getUserByIdService(req.params.id, req.user.userId);
     /*
       //when search user does not exist.
       // 1. Controller detects that the user doesn't exist.
@@ -75,7 +76,11 @@ const getUserById = async (req, res, next) => {
     if (!user) {
       throw new AppError("User not found", 404);
     }
-    return res.status(200).json(user);
+    let profileImageUrl = null;
+    if (user.profile_image) {
+      profileImageUrl = await getS3SignedUrl(user.profile_image);
+    }
+    return res.status(200).json({ ...user, profileImageUrl });
 
   } catch (error) {
     return next(error); //next(error) will pass the error to the centralized error handling middleware, which will handle the error and send an appropriate response to the client.
@@ -156,7 +161,7 @@ const deleteUser = async (req, res, next) => {
 
 const uploadProfileImage = async (req, res, next) => {
   try {
-    console.log('req.file', req.file);
+    // console.log('req.file', req.file);
     const { id } = req.params;
 
     if (!req.file) {
@@ -165,11 +170,13 @@ const uploadProfileImage = async (req, res, next) => {
       });
     }
 
-    const user = await uploadProfileImageService(id, req.file.path);
-
+    const user = await uploadProfileImageService(id, req.file);
+    //profile_image is the S3 object key stored in the database.
+    const preSignedUrl = await getS3SignedUrl(user.profile_image); // Generate pre-signed URL for the uploaded image
     res.status(200).json({
       message: 'Profile image uploaded successfully',
-      user
+      user,
+      preSignedUrl
     });
 
   } catch (error) {
