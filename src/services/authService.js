@@ -29,6 +29,12 @@ const registerUser = async (userData) => {
       password: hashedPassword,
       user_role: 'user',
       // user_role: userData.user_role || 'user', // Default role is 'user' if not provided
+    },
+    select: {
+      user_id: true,
+      user_name: true,
+      user_email: true,
+      user_role: true,
     }
   });
   return user;

@@ -4,8 +4,7 @@ fileRoute.js ( Calls uploadToS3(req.file)) → s3Service.js ( Sends PutObjectCom
 Amazon S3 ( Stores your image )
 */
 
-const { PutObjectCommand } = require('@aws-sdk/client-s3');
-const { GetObjectCommand } = require('@aws-sdk/client-s3');
+const { PutObjectCommand, GetObjectCommand, DeleteObjectCommand } = require('@aws-sdk/client-s3');
 const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
 const s3 = require('../../config/s3');
 
@@ -45,4 +44,15 @@ const getS3SignedUrl = async (key) => {
   return url;
 };
 
-module.exports = { uploadToS3, getS3SignedUrl };
+const deleteFromS3 = async (key) => {
+  if (!key) return;
+
+  const command = new DeleteObjectCommand({
+    Bucket: process.env.AWS_S3_BUCKET_NAME,
+    Key: key
+  });
+
+  await s3.send(command);
+};
+
+module.exports = { uploadToS3, getS3SignedUrl, deleteFromS3 };
