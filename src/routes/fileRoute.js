@@ -3,7 +3,7 @@ const express = require('express');
 const router = express.Router();
 
 const upload = require('../middleware/uploadMiddleware');
-const { uploadToS3 } = require('../services/s3Service');
+const { uploadToS3, getS3SignedUrl } = require('../services/s3Service');
 
 router.post(
   '/upload',
@@ -17,10 +17,12 @@ router.post(
       }
 
       const key = await uploadToS3(req.file);
+      const imageUrl = await getS3SignedUrl(key);
 
       res.status(200).json({
         message: 'File uploaded successfully to S3',
         key,
+        imageUrl,
       });
     } catch (error) {
       next(error);
