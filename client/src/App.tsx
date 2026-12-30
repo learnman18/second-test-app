@@ -13,6 +13,7 @@ import {
   QueryClient,
   QueryClientProvider,
 } from '@tanstack/react-query';
+import ProfilePage from './pages/ProfilePage';
 
 //we have to declare it outside of the component, Because we want one shared QueryClient instance for the application.
 //If you create it inside App(), React could create a new instance when the component renders again, which would mean losing the previous cache.
@@ -72,6 +73,7 @@ function AppContent() {
             </>
           }
           />
+          <Route path="/profile" element={<ProfilePage />} />
         </Route>
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>

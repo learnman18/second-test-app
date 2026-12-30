@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useAuth } from '../context/useAuth';
 import { useCreateStore } from '../hooks/useCreateStore';
 import '../styles/Store.css';
+import { Link } from 'react-router-dom';
 
 interface StoreFormData {
   storeName: string;
@@ -102,14 +103,16 @@ const StoreFormComp = () => {
 
         {/* here we were directly reseting the token value null so the user can be logged out, but now we have to reset the token as well as react query cache so we are using logout function  */}
         {/* <button type="button" onClick={() => setToken(null)}>Logout</button> */}
-
-        <button
-          type="button"
-          className="store-button store-logout-button"
-          onClick={logout}
-        >
-          Logout
-        </button>
+        <div>
+          <Link to="/profile">My Profile</Link>
+          <button
+            type="button"
+            className="store-button store-logout-button"
+            onClick={logout}
+          >
+            Logout
+          </button>
+        </div>
       </div>
 
       <div className="store-form-card">
