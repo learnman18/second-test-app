@@ -1,4 +1,5 @@
 // import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import './App.css';
 import StoreFormComp from './components/StoreFormComp';
 import StoresPages from './pages/StoresPages';
@@ -25,31 +26,56 @@ const queryClient = new QueryClient({
 });
 
 function AppContent() {
+  const [theme, setTheme] = useState<'light' | 'dark'>(
+    () => localStorage.getItem('appTheme') === 'dark' ? 'dark' : 'light'
+  );
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('appTheme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((currentTheme) => (
+      currentTheme === 'light' ? 'dark' : 'light'
+    ));
+  };
   // const [refreshKey, setRefreshKey] = useState(0);
 
   // const handleStoreCreated = () => {
   //   setRefreshKey((previous) => previous + 1);
   // };
   return (
-    <Routes>
-      <Route element={<GuestRoute />}>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-      </Route>
+    <>
+      <button
+        type="button"
+        className="app-theme-toggle"
+        onClick={toggleTheme}
+        aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
+      >
+        {theme === 'light' ? 'Dark' : 'Light'}
+      </button>
 
-      <Route element={<ProtectedRoute />}>
-        <Route path="/stores" element={
-          <>
-            {/* <StoreFormComp onStoreCreated={handleStoreCreated} />
-            <StoresPages refreshKey={refreshKey} /> */}
-            <StoreFormComp />
-            <StoresPages />
-          </>
-        }
-        />
-      </Route>
-      <Route path="*" element={<Navigate to="/login" replace />} />
-    </Routes>
+      <Routes>
+        <Route element={<GuestRoute />}>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+        </Route>
+
+        <Route element={<ProtectedRoute />}>
+          <Route path="/stores" element={
+            <>
+              {/* <StoreFormComp onStoreCreated={handleStoreCreated} />
+              <StoresPages refreshKey={refreshKey} /> */}
+              <StoreFormComp />
+              <StoresPages />
+            </>
+          }
+          />
+        </Route>
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+    </>
   );
 }
 

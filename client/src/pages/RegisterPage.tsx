@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { registerUser, RegisterApiError } from '../api/authApi';
+import '../styles/Auth.css';
 
 const RegisterPage = () => {
   const [name, setName] = useState('');
@@ -24,7 +25,6 @@ const RegisterPage = () => {
     setApiError('');
     setSuccessMessage('');
 
-    // Frontend password validation
     if (password !== confirmPassword) {
       setApiError('Passwords do not match');
       return;
@@ -40,12 +40,13 @@ const RegisterPage = () => {
       });
 
       setSuccessMessage('Account created successfully. Please log in.');
-      navigate('/login');
+
       setName('');
       setEmail('');
       setPassword('');
       setConfirmPassword('');
 
+      navigate('/login');
     } catch (error) {
       if (error instanceof RegisterApiError) {
         setApiError(error.message);
@@ -58,60 +59,72 @@ const RegisterPage = () => {
   };
 
   return (
-    <div>
-      <h2>Create New User Account</h2>
+    <div className="auth-page">
+      <div className="auth-card">
+        <h2 className="auth-title">Create Account</h2>
 
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor="name">Full Name</label>
-          <input
-            id="name"
-            type="text"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            disabled={isLoading}
-            required
-          />
-        </div>
+        <p className="auth-subtitle">
+          Register to access Store Management
+        </p>
 
-        <div>
-          <label htmlFor="email">Email</label>
-          <input
-            id="email"
-            type="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            disabled={isLoading}
-            required
-          />
-        </div>
+        <form className="auth-form" onSubmit={handleSubmit}>
+          <div className="auth-field">
+            <label htmlFor="name">Full Name</label>
+            <input
+              id="name"
+              type="text"
+              placeholder="Enter your full name"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              disabled={isLoading}
+              autoComplete="name"
+              required
+            />
+          </div>
 
-        <div>
-          <label htmlFor="password">Password</label>
-          <input
-            id="password"
-            type={showPassword ? 'text' : 'password'}
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            disabled={isLoading}
-            required
-          />
-        </div>
+          <div className="auth-field">
+            <label htmlFor="email">Email</label>
+            <input
+              id="email"
+              type="email"
+              placeholder="Enter your email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              disabled={isLoading}
+              autoComplete="email"
+              required
+            />
+          </div>
 
-        <div>
-          <label htmlFor="confirmPassword">Confirm Password</label>
-          <input
-            id="confirmPassword"
-            type={showPassword ? 'text' : 'password'}
-            value={confirmPassword}
-            onChange={(event) => setConfirmPassword(event.target.value)}
-            disabled={isLoading}
-            required
-          />
-        </div>
+          <div className="auth-field">
+            <label htmlFor="password">Password</label>
+            <input
+              id="password"
+              type={showPassword ? 'text' : 'password'}
+              placeholder="Create a password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              disabled={isLoading}
+              autoComplete="new-password"
+              required
+            />
+          </div>
 
-        <div>
-          <label>
+          <div className="auth-field">
+            <label htmlFor="confirmPassword">Confirm Password</label>
+            <input
+              id="confirmPassword"
+              type={showPassword ? 'text' : 'password'}
+              placeholder="Confirm your password"
+              value={confirmPassword}
+              onChange={(event) => setConfirmPassword(event.target.value)}
+              disabled={isLoading}
+              autoComplete="new-password"
+              required
+            />
+          </div>
+
+          <label className="auth-show-password">
             <input
               type="checkbox"
               checked={showPassword}
@@ -119,23 +132,33 @@ const RegisterPage = () => {
             />
             Show password
           </label>
-        </div>
 
-        {apiError && <p role="alert">{apiError}</p>}
+          {apiError && (
+            <p className="auth-error" role="alert">
+              {apiError}
+            </p>
+          )}
 
-        {successMessage && (
-          <p role="status">{successMessage}</p>
-        )}
+          {successMessage && (
+            <p className="auth-success" role="status">
+              {successMessage}
+            </p>
+          )}
 
-        <button type="submit" disabled={isLoading}>
-          {isLoading ? 'Creating account...' : 'Register'}
-        </button>
-      </form>
+          <button
+            className="auth-submit"
+            type="submit"
+            disabled={isLoading}
+          >
+            {isLoading ? 'Creating account...' : 'Create Account'}
+          </button>
+        </form>
 
-      <p>
-        Already have an account?{' '}
-        <Link to="/login">Login here</Link>
-      </p>
+        <p className="auth-footer">
+          Already have an account?{' '}
+          <Link to="/login">Login here</Link>
+        </p>
+      </div>
     </div>
   );
 };
