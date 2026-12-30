@@ -10,9 +10,14 @@ interface StoreEditFormProps {
   onUpdated: () => void;
 }
 
-export const StoreEditForm = ({ storeId, initialValues, onCancel, onUpdated, }: StoreEditFormProps) => {
-
-  const [storeForm, setStoreForm] = useState<CreateStoreData>(initialValues);
+export const StoreEditForm = ({
+  storeId,
+  initialValues,
+  onCancel,
+  onUpdated,
+}: StoreEditFormProps) => {
+  const [storeForm, setStoreForm] =
+    useState<CreateStoreData>(initialValues);
 
   const updateStoreMutation = useUpdateStore();
 
@@ -46,68 +51,76 @@ export const StoreEditForm = ({ storeId, initialValues, onCancel, onUpdated, }: 
   };
 
   return (
-    <form onSubmit={handleSubmit}>
+    <div className="store-edit-card">
       <h3>Edit Store</h3>
 
-      <div>
-        <label htmlFor="storeName">Store Name</label>
-        <input
-          id="storeName"
-          name="store_name"
-          value={storeForm.store_name}
-          onChange={handleChange}
-          required
-        />
-      </div>
+      <form className="store-form" onSubmit={handleSubmit}>
+        <div className="store-field">
+          <label htmlFor="edit-store-name">Store Name</label>
+          <input
+            id="edit-store-name"
+            name="store_name"
+            value={storeForm.store_name}
+            onChange={handleChange}
+            required
+          />
+        </div>
 
-      <div>
-        <label htmlFor="location">Location</label>
-        <input
-          id="location"
-          name="location"
-          value={storeForm.location}
-          onChange={handleChange}
-          required
-        />
-      </div>
+        <div className="store-field">
+          <label htmlFor="edit-location">Location</label>
+          <input
+            id="edit-location"
+            name="location"
+            value={storeForm.location}
+            onChange={handleChange}
+            required
+          />
+        </div>
 
-      <div>
-        <label htmlFor="storeEmail">Store Email</label>
-        <input
-          id="storeEmail"
-          name="store_email"
-          type="email"
-          value={storeForm.store_email}
-          onChange={handleChange}
-        />
-      </div>
+        <div className="store-field">
+          <label htmlFor="edit-store-email">Store Email</label>
+          <input
+            id="edit-store-email"
+            name="store_email"
+            type="email"
+            value={storeForm.store_email}
+            onChange={handleChange}
+          />
+        </div>
 
-      {updateStoreMutation.isError && (
-        <p role="alert">
-          {updateStoreMutation.error.message}
-        </p>
-      )}
+        {updateStoreMutation.isError && (
+          <p className="store-error" role="alert">
+            {updateStoreMutation.error.message}
+          </p>
+        )}
 
-      {updateStoreMutation.isSuccess && (
-        <p>Store updated successfully!</p>
-      )}
+        {updateStoreMutation.isSuccess && (
+          <p className="store-success" role="status">
+            Store updated successfully!
+          </p>
+        )}
 
-      <button
-        type="submit"
-        disabled={updateStoreMutation.isPending}
-      >
-        {updateStoreMutation.isPending
-          ? 'Updating...'
-          : 'Update Store'}
-      </button>
+        <div className="store-actions">
+          <button
+            className="store-button"
+            type="submit"
+            disabled={updateStoreMutation.isPending}
+          >
+            {updateStoreMutation.isPending
+              ? 'Updating...'
+              : 'Update Store'}
+          </button>
 
-      <button
-        type="button"
-        onClick={onCancel}
-        disabled={updateStoreMutation.isPending}
-      >
-        Cancel
-      </button>
-    </form>
+          <button
+            className="store-button store-button-secondary"
+            type="button"
+            onClick={onCancel}
+            disabled={updateStoreMutation.isPending}
+          >
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
   );
 };
