@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { loginUser, LoginApiError } from '../api/authApi';
 import { useAuth } from '../context/useAuth';
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { resetUnauthorizedHandled } from '../api/apiRequest';
+import "../styles/Auth.css";
 
 const LoginPage = () => {
   const [email, setEmail] = useState('');
@@ -70,6 +71,10 @@ const LoginPage = () => {
           {isLoading ? 'Logging in...' : 'Login'}
         </button>
       </form>
+      <p>
+        Don't have an account?{' '}
+        <Link to="/register">Register here</Link>
+      </p>
     </div>
   );
 };
