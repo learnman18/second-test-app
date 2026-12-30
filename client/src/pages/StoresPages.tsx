@@ -6,6 +6,7 @@ import { useAuth } from '../context/useAuth';
 import type { Store, CreateStoreData } from '../api/storeApi';
 // import { deleteStore } from '../api/storeApi';
 import { useDeleteStore } from '../hooks/useDeleteStore';
+import '../styles/Store.css'
 
 // interface StoresPageProps {
 //   refreshKey: number;
@@ -103,8 +104,8 @@ const StoresPages = () => {
   // );
 
   return (
-    <section>
-      <h2>My Stores</h2>
+    <section className="store-page">
+      <h2 className="store-section-title">My Stores</h2>
 
       {isFetching && <p>Refreshing stores...</p>}
       {deleteStoreMutation.isError && (
@@ -115,7 +116,7 @@ const StoresPages = () => {
 
       {
         stores.map((store) => (
-          <div key={store.store_id}>
+          <div className="store-item" key={store.store_id}>
             <StoreCard
               storeId={store.store_id}
               storeName={store.store_name}
@@ -128,12 +129,16 @@ const StoresPages = () => {
               }
               deleteDisabled={deleteStoreMutation.isPending}
             />
-            <button
-              type="button"
-              onClick={() => setSelectedStore(store)}
-            >
-              Edit
-            </button>
+
+            <div className="store-actions">
+              <button
+                type="button"
+                className="store-button store-button-secondary"
+                onClick={() => setSelectedStore(store)}
+              >
+                Edit
+              </button>
+            </div>
 
             {selectedStore?.store_id === store.store_id && (
               <StoreEditForm
@@ -191,12 +196,13 @@ const StoresPages = () => {
       */}
 
       {totalPages > 0 && (
-        <div>
+        <div className="store-pagination">
           <p>
             Page {page} of {totalPages} | Total stores: {total}
           </p>
 
           <button
+            className="store-button"
             onClick={() => setPage((prev) => prev - 1)}
             disabled={page === 1 || isFetching}
           >
@@ -204,6 +210,7 @@ const StoresPages = () => {
           </button>
 
           <button
+            className="store-button"
             onClick={() => setPage((prev) => prev + 1)}
             disabled={page === totalPages || isFetching}
           >

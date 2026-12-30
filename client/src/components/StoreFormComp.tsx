@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { useAuth } from '../context/useAuth';
 import { useCreateStore } from '../hooks/useCreateStore';
+import '../styles/Store.css';
 
 interface StoreFormData {
   storeName: string;
@@ -93,51 +94,110 @@ const StoreFormComp = () => {
     );
   };
 
+
   return (
-    <div>
-      {/* here we were directly reseting the token value null so the user can be logged out, but now we have to reset the token as well as react query cache so we are using logout function  */}
-      {/* <button type="button" onClick={() => setToken(null)}>Logout</button> */}
-      <button type="button" onClick={logout}>Logout</button>
+    <section className="store-page">
+      <div className="store-header">
+        <h2>Store Dashboard</h2>
 
-      <form onSubmit={handleSubmit} noValidate>
-        <label htmlFor="storeName">Store name</label>
-        <input id="storeName" type="text" name="storeName" value={storeForm.storeName} placeholder="Enter store name" onChange={handleChange}
-        />
+        {/* here we were directly reseting the token value null so the user can be logged out, but now we have to reset the token as well as react query cache so we are using logout function  */}
+        {/* <button type="button" onClick={() => setToken(null)}>Logout</button> */}
 
-        {storeFormError.storeName && (
-          <p role="alert">{storeFormError.storeName}</p>
-        )}
-
-        <label htmlFor="location">Location</label>
-        <input id="location" type="text" name="location" value={storeForm.location} placeholder="Enter store location" onChange={handleChange}
-        />
-
-        {storeFormError.location && (
-          <p role="alert">{storeFormError.location}</p>
-        )}
-
-        <label htmlFor="storeEmail">Email</label>
-        <input id="storeEmail" type="email" name="storeEmail" value={storeForm.storeEmail} placeholder="Enter store email" onChange={handleChange}
-        />
-
-        {storeFormError.storeEmail && (
-          <p role="alert">{storeFormError.storeEmail}</p>
-        )}
-
-        {createStoreMutation.isError && (
-          <p role="alert">{createStoreMutation.error.message}</p>
-        )}
-
-        {createStoreMutation.isSuccess && (
-          <p>Store created successfully!</p>
-        )}
-
-        <button type="submit" disabled={createStoreMutation.isPending}>
-          {createStoreMutation.isPending ? 'Creating...' : 'Add store'}
+        <button
+          type="button"
+          className="store-button store-logout-button"
+          onClick={logout}
+        >
+          Logout
         </button>
-      </form>
-    </div>
+      </div>
+
+      <div className="store-form-card">
+        <h3>Add New Store</h3>
+
+        <form
+          className="store-form"
+          onSubmit={handleSubmit}
+          noValidate
+        >
+          <div className="store-field">
+            <label htmlFor="storeName">Store name</label>
+            <input
+              id="storeName"
+              type="text"
+              name="storeName"
+              value={storeForm.storeName}
+              placeholder="Enter store name"
+              onChange={handleChange}
+            />
+
+            {storeFormError.storeName && (
+              <p className="store-error" role="alert">
+                {storeFormError.storeName}
+              </p>
+            )}
+          </div>
+
+          <div className="store-field">
+            <label htmlFor="location">Location</label>
+            <input
+              id="location"
+              type="text"
+              name="location"
+              value={storeForm.location}
+              placeholder="Enter store location"
+              onChange={handleChange}
+            />
+
+            {storeFormError.location && (
+              <p className="store-error" role="alert">
+                {storeFormError.location}
+              </p>
+            )}
+          </div>
+
+          <div className="store-field">
+            <label htmlFor="storeEmail">Email</label>
+            <input
+              id="storeEmail"
+              type="email"
+              name="storeEmail"
+              value={storeForm.storeEmail}
+              placeholder="Enter store email"
+              onChange={handleChange}
+            />
+
+            {storeFormError.storeEmail && (
+              <p className="store-error" role="alert">
+                {storeFormError.storeEmail}
+              </p>
+            )}
+          </div>
+
+          {createStoreMutation.isError && (
+            <p className="store-error" role="alert">
+              {createStoreMutation.error.message}
+            </p>
+          )}
+
+          {createStoreMutation.isSuccess && (
+            <p className="store-success" role="status">
+              Store created successfully!
+            </p>
+          )}
+
+          <button
+            className="store-button"
+            type="submit"
+            disabled={createStoreMutation.isPending}
+          >
+            {createStoreMutation.isPending ? 'Creating...' : 'Add store'}
+          </button>
+        </form>
+      </div>
+    </section>
   );
+
 };
 
 export default StoreFormComp;

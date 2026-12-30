@@ -20,25 +20,40 @@ const StoreCard = ({
 }: StoreCardProps) => {
   return (
     <article className="store-card">
-      <h3>{storeName}</h3>
+      <div className="store-card-header">
+        <h3>{storeName}</h3>
+        <span className="store-id">#{storeId}</span>
+      </div>
 
-      <p>Location: {location}</p>
+      <div className="store-card-details">
+        <p>
+          <strong>Location:</strong> {location}
+        </p>
 
-      {totalProducts > 0 ? (
-        <p>Products available</p>
-      ) : (
-        <p>No products available</p>
-      )}
+        <p>
+          <strong>Products:</strong>{' '}
+          {totalProducts > 0
+            ? `${totalProducts} products available`
+            : 'No products available'}
+        </p>
 
-      {totalProducts > 100 && <p>High inventory</p>}
+        {totalProducts > 100 && (
+          <span className="store-inventory-badge">
+            High inventory
+          </span>
+        )}
+      </div>
 
-      <button
-        type="button"
-        onClick={() => onDelete(storeId)}
-        disabled={deleteDisabled}
-      >
-        {isDeleting ? 'Deleting...' : 'Delete'}
-      </button>
+      <div className="store-actions">
+        <button
+          type="button"
+          className="store-button store-button-danger"
+          onClick={() => onDelete(storeId)}
+          disabled={deleteDisabled}
+        >
+          {isDeleting ? 'Deleting...' : 'Delete'}
+        </button>
+      </div>
     </article>
   );
 };
