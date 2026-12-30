@@ -7,6 +7,7 @@ import LoginPage from './pages/LoginPage';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import ProtectedRoute from './routes/ProtectedRoute';
 import GuestRoute from './routes/GuestRoute';
+import RegisterPage from './pages/RegisterPage';
 import {
   QueryClient,
   QueryClientProvider,
@@ -33,6 +34,7 @@ function AppContent() {
     <Routes>
       <Route element={<GuestRoute />}>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
       </Route>
 
       <Route element={<ProtectedRoute />}>
