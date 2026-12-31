@@ -15,7 +15,7 @@ export interface UserProfile {
   user_email: string;
   user_role: string;
   profile_image: string | null;
-  profile_image_url: string | null;
+  profileImageUrl: string | null;
 
   stores: UserStore[];
 
@@ -29,6 +29,32 @@ export const getUserProfile = async (userId: number, token: string): Promise<Use
     {
       method: 'GET',
       token,
+    }
+  );
+};
+
+
+export interface UploadProfileImageResponse {
+  message: string;
+  user: UserProfile;
+  preSignedUrl: string;
+}
+
+export const uploadProfileImage = async (
+  userId: number,
+  token: string,
+  image: File
+): Promise<UploadProfileImageResponse> => {
+  const formData = new FormData();
+
+  formData.append('image', image);
+
+  return apiRequest<UploadProfileImageResponse>(
+    `${API_BASE_URL}/users/${userId}/profile-image`,
+    {
+      method: 'POST',
+      token,
+      body: formData,
     }
   );
 };

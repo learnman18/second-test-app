@@ -1,9 +1,30 @@
 
 import { Link } from 'react-router-dom';
 import { useUserProfile } from '../hooks/useUserProfile';
+import { useState } from 'react';
+import { useUploadProfileImage } from '../hooks/useUploadProfileImage';
 
 const ProfilePage = () => {
+  const [selectedImage, setSelectedImage] = useState<File | null>(null);
+
+  const uploadMutation = useUploadProfileImage();
   const { data: user, isPending, isError, error } = useUserProfile();
+
+  const handleImageUpload = () => {
+    if (!selectedImage) return;
+
+    // Backend currently allows images up to 2 MB.
+    if (selectedImage.size > 2 * 1024 * 1024) {
+      alert('Image size must be less than 2 MB');
+      return;
+    }
+
+    uploadMutation.mutate(selectedImage, {
+      onSuccess: () => {
+        setSelectedImage(null);
+      },
+    });
+  };
 
   if (isPending) {
     return <p>Loading profile...</p>;
@@ -24,9 +45,9 @@ const ProfilePage = () => {
         <Link to="/stores">Back to Stores</Link>
       </div>
       <div>
-        {user.profile_image_url ? (
+        {user.profileImageUrl ? (
           <img
-            src={user.profile_image_url}
+            src={user.profileImageUrl}
             alt={`${user.user_name}'s profile`}
             width="120"
             height="120"
@@ -45,7 +66,34 @@ const ProfilePage = () => {
             No Image
           </div>
         )}
+        <div>
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={(event) => {
+              setSelectedImage(event.target.files?.[0] || null);
+            }}
+            disabled={uploadMutation.isPending}
+          />
 
+          <button
+            type="button"
+            onClick={handleImageUpload}
+            disabled={!selectedImage || uploadMutation.isPending}
+          >
+            {uploadMutation.isPending ? 'Uploading...' : 'Upload Profile Image'}
+          </button>
+        </div>
+
+        {uploadMutation.isError && (
+          <p role="alert">
+            {uploadMutation.error.message}
+          </p>
+        )}
+
+        {uploadMutation.isSuccess && (
+          <p>Profile image updated successfully!</p>
+        )}
         <h3>{user.user_name}</h3>
         <p>Email: {user.user_email}</p>
         <p>Role: {user.user_role}</p>
@@ -67,6 +115,8 @@ const ProfilePage = () => {
           ))}
         </ul>
       )}
+
+
     </section>
   );
 };
