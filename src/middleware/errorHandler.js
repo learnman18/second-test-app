@@ -12,8 +12,7 @@ const errorHandler = (err, req, res, next) => {
   };
   const jwtErrorMessage = jwtErrorMessages[err.name];
   console.log('primsa statuscode', prismaError?.statusCode, 'err statuscode', err.statusCode);
-  const statusCode =
-    prismaError?.statusCode || err.statusCode || (jwtErrorMessage ? 401 : 500);
+  const statusCode = prismaError?.statusCode || err.statusCode || (jwtErrorMessage ? 401 : 500);
 
   console.log("NODE_ENV:", process.env.NODE_ENV);
   // console.log("Error stack:", err.stack);
