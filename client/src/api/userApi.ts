@@ -92,3 +92,29 @@ export const updateMyProfile = async (
     }
   );
 };
+
+export interface ChangePasswordPayload {
+  currentPassword: string;
+  newPassword: string;
+}
+
+export interface ChangePasswordResponse {
+  message: string;
+}
+
+export const changeMyPassword = async (
+  token: string,
+  payload: ChangePasswordPayload
+): Promise<ChangePasswordResponse> => {
+  return apiRequest<ChangePasswordResponse>(
+    `${API_BASE_URL}/users/me/password`,
+    {
+      method: 'PATCH',
+      token,
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    }
+  );
+};

@@ -4,6 +4,7 @@ import { useUserProfile } from '../hooks/useUserProfile';
 import { useState, useEffect } from 'react';
 import { useUploadProfileImage } from '../hooks/useUploadProfileImage';
 import { useUpdateProfile } from '../hooks/useUpdateProfile';
+import ChangePassword from '../components/Profile/ChangePassword';
 
 const ProfilePage = () => {
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
@@ -44,10 +45,28 @@ const ProfilePage = () => {
   };
 
   const handleProfileUpdate = () => {
+    const name = editName.trim();
+    const email = editEmail.trim();
+
+    if (name.length < 3) {
+      alert('Name must contain at least 3 characters');
+      return;
+    }
+
+    if (!email) {
+      alert('Email is required');
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      alert('Please enter a valid email address');
+      return;
+    }
+
     updateMutation.mutate(
       {
-        user_name: editName.trim(),
-        user_email: editEmail.trim(),
+        user_name: name,
+        user_email: email,
       },
       {
         onSuccess: () => {
@@ -225,8 +244,7 @@ const ProfilePage = () => {
           ))}
         </ul>
       )}
-
-
+      <ChangePassword />
     </section>
   );
 };
