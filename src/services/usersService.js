@@ -167,8 +167,8 @@ const updateMyProfileService = async (id, userData) => {
   return prisma.user.update({
     where: { user_id: userId },
     data: {
-      ...(user_name && { user_name }),
-      ...(user_email && { user_email }),
+      ...(user_name !== undefined && { user_name }),
+      ...(user_email !== undefined && { user_email }),
     },
     select: {
       user_id: true,

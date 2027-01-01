@@ -58,3 +58,37 @@ export const uploadProfileImage = async (
     }
   );
 };
+
+
+export interface UpdateProfilePayload {
+  user_name: string;
+  user_email: string;
+}
+
+export interface UpdateProfileResponse {
+  message: string;
+  user: {
+    user_id: number;
+    user_name: string;
+    user_email: string;
+    user_role: string;
+    profile_image: string | null;
+  };
+}
+
+export const updateMyProfile = async (
+  token: string,
+  payload: UpdateProfilePayload
+): Promise<UpdateProfileResponse> => {
+  return apiRequest<UpdateProfileResponse>(
+    `${API_BASE_URL}/users/me`,
+    {
+      method: 'PATCH',
+      token,
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    }
+  );
+};
