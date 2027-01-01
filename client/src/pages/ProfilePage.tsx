@@ -6,6 +6,7 @@ import { useUploadProfileImage } from '../hooks/useUploadProfileImage';
 
 const ProfilePage = () => {
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   const uploadMutation = useUploadProfileImage();
   const { data: user, isPending, isError, error } = useUserProfile();
@@ -47,8 +48,9 @@ const ProfilePage = () => {
       <div>
         {user.profileImageUrl ? (
           <img
-            src={user.profileImageUrl}
+            src={previewUrl || user.profileImageUrl || '/default-profile.png'}
             alt={`${user.user_name}'s profile`}
+            className='profile-image'
             width="120"
             height="120"
             style={{ objectFit: 'cover', borderRadius: '50%' }}
@@ -71,7 +73,12 @@ const ProfilePage = () => {
             type="file"
             accept="image/jpeg,image/png,image/webp"
             onChange={(event) => {
-              setSelectedImage(event.target.files?.[0] || null);
+              const file = event.target.files?.[0];
+
+              if (file) {
+                setSelectedImage(file);
+                setPreviewUrl(URL.createObjectURL(file));
+              }
             }}
             disabled={uploadMutation.isPending}
           />
