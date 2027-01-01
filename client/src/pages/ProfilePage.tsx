@@ -3,12 +3,18 @@ import { Link } from 'react-router-dom';
 import { useUserProfile } from '../hooks/useUserProfile';
 import { useState, useEffect } from 'react';
 import { useUploadProfileImage } from '../hooks/useUploadProfileImage';
+import { useUpdateProfile } from '../hooks/useUpdateProfile';
 
 const ProfilePage = () => {
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  //editing user details states
+  const [isEditing, setIsEditing] = useState(false);
+  const [editName, setEditName] = useState('');
+  const [editEmail, setEditEmail] = useState('');
 
   const uploadMutation = useUploadProfileImage();
+  const updateMutation = useUpdateProfile();
   const { data: user, isPending, isError, error } = useUserProfile();
 
   //1. createObjectURL() creates a temporary browser URL. We'll clean it up in the next step to avoid memory leaks.
@@ -35,6 +41,20 @@ const ProfilePage = () => {
         setSelectedImage(null);
       },
     });
+  };
+
+  const handleProfileUpdate = () => {
+    updateMutation.mutate(
+      {
+        user_name: editName.trim(),
+        user_email: editEmail.trim(),
+      },
+      {
+        onSuccess: () => {
+          setIsEditing(false);
+        },
+      }
+    );
   };
 
   const handleCancelImage = () => {
@@ -119,15 +139,73 @@ const ProfilePage = () => {
 
         {uploadMutation.isError && (
           <p role="alert">
-            {uploadMutation.error.message}
+            {uploadMutation?.error?.message}
           </p>
         )}
 
         {uploadMutation.isSuccess && (
           <p>Profile image updated successfully!</p>
         )}
-        <h3>{user.user_name}</h3>
-        <p>Email: {user.user_email}</p>
+        {!isEditing ? (
+          <>
+            <h3>{user.user_name}</h3>
+            <p>Email: {user.user_email}</p>
+            <button
+              type="button"
+              onClick={() => {
+                setEditName(user.user_name);
+                setEditEmail(user.user_email);
+                setIsEditing(true);
+              }}
+            >
+              Edit Profile
+            </button>
+          </>
+        ) : (
+          <div>
+            <h3>Edit Your Profile</h3>
+
+            <label>
+              Name
+              <input
+                type="text"
+                value={editName}
+                onChange={(event) => setEditName(event.target.value)}
+              />
+            </label>
+
+            <label>
+              Email
+              <input
+                type="email"
+                value={editEmail}
+                onChange={(event) => setEditEmail(event.target.value)}
+              />
+            </label>
+
+            <button type="button" onClick={() => setIsEditing(false)}>
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleProfileUpdate}
+              disabled={updateMutation.isPending}
+            >
+              {updateMutation.isPending ? 'Saving...' : 'Save Changes'}
+            </button>
+          </div>
+        )}
+        {updateMutation.isError && (
+          <p role="alert">
+            {updateMutation.error.message}
+          </p>
+        )}
+
+        {updateMutation.isSuccess && (
+          <p role="status">
+            Profile updated successfully!
+          </p>
+        )}
         <p>Role: {user.user_role}</p>
         <p>Total stores: {user._count.stores}</p>
       </div>

@@ -1,8 +1,8 @@
 const Joi = require('joi');
 
 const updateMyProfileSchema = Joi.object({
-  user_name: Joi.string().min(3),
-  user_email: Joi.string().email(),
+  user_name: Joi.string().trim().min(3).max(100),
+  user_email: Joi.string().trim().email().max(100),
 }).min(1).unknown(false);
 
 /*

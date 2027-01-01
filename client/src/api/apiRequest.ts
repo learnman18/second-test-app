@@ -26,6 +26,7 @@ interface ApiRequestOptions extends RequestInit {
 }
 interface ApiErrorResponse {
   message?: string;
+  errors?: string[];
 }
 
 let isUnauthorizedHandled = false;
@@ -58,7 +59,7 @@ export const apiRequest = async <T>(url: string, options: ApiRequestOptions = {}
 
   if (!response.ok) {
     const errorData = data as ApiErrorResponse | null;
-    throw new Error(errorData?.message || 'Something went wrong');
+    throw new Error(errorData?.errors?.[0] || errorData?.message || 'Something went wrong');
   }
 
   return data as T;
