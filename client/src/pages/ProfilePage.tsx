@@ -1,7 +1,7 @@
 
 import { Link } from 'react-router-dom';
 import { useUserProfile } from '../hooks/useUserProfile';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useUploadProfileImage } from '../hooks/useUploadProfileImage';
 
 const ProfilePage = () => {
@@ -10,6 +10,16 @@ const ProfilePage = () => {
 
   const uploadMutation = useUploadProfileImage();
   const { data: user, isPending, isError, error } = useUserProfile();
+
+  //1. createObjectURL() creates a temporary browser URL. We'll clean it up in the next step to avoid memory leaks.
+  //2. URL.createObjectURL() creates a browser-managed resource. If we don't release it, repeated image selections can leave unnecessary resources in memory.
+  useEffect(() => {
+    return () => {
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    };
+  }, [previewUrl]);
 
   const handleImageUpload = () => {
     if (!selectedImage) return;
@@ -25,6 +35,11 @@ const ProfilePage = () => {
         setSelectedImage(null);
       },
     });
+  };
+
+  const handleCancelImage = () => {
+    setSelectedImage(null);
+    setPreviewUrl(null);
   };
 
   if (isPending) {
@@ -77,8 +92,9 @@ const ProfilePage = () => {
 
               if (file) {
                 setSelectedImage(file);
-                setPreviewUrl(URL.createObjectURL(file));
+                setPreviewUrl(URL.createObjectURL(file)); //We'll use the browser's URL.createObjectURL() API. It creates a temporary URL for a locally selected file, allowing React to display the image before sending it to the backend.
               }
+              event.target.value = '';
             }}
             disabled={uploadMutation.isPending}
           />
@@ -90,6 +106,15 @@ const ProfilePage = () => {
           >
             {uploadMutation.isPending ? 'Uploading...' : 'Upload Profile Image'}
           </button>
+          {selectedImage && (
+            <button
+              type="button"
+              onClick={handleCancelImage}
+              disabled={uploadMutation.isPending}
+            >
+              Cancel
+            </button>
+          )}
         </div>
 
         {uploadMutation.isError && (
