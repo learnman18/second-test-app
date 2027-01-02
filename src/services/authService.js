@@ -67,6 +67,7 @@ const loginUser = async (userData) => {
     userId: user.user_id,
     userEmail: user.user_email,
     userRole: user.user_role,
+    tokenVersion: user.tokenVersion, //added tokenVersion to JWT payload to handle logout and password change scenarios.
   }, JWT_SECRET, { expiresIn: '10m' });
 
   return token;

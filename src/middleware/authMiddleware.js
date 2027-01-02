@@ -28,14 +28,20 @@ const authMiddleware = async (req, res, next) => {
         user_id: true,
         user_email: true,
         user_role: true,
+        tokenVersion: true,
       },
     });
 
-    // Step 3: Check whether the user still exists
+    // Step 3: Check token version
+    if (decoded.tokenVersion !== user.tokenVersion) {
+      throw new AppError('Session expired. Please login again.', 401);
+    }
+
+    // Step 4: Check whether the user still exists
     if (!user) {
       throw new AppError('User no longer exists', 401);
     }
-    // Step 4: Attach current DB details to req.user
+    // Step 5: Attach current DB details to req.user
     req.user = {
       userId: user.user_id,
       userEmail: user.user_email,
@@ -69,8 +75,8 @@ const authorize = (...allowedRoles) => {
   return (req, res, next) => {
     //here we have userRole becuase in JWT we have userRole we can check authSerivce.js file token variable,
     // this valus is coming from jWT payload
-    console.log('req.body', req.body);
-    console.log('req.user', req.user.userRole);
+    // console.log('req.body', req.body);
+    // console.log('req.user', req.user.userRole);
     if (!req.user) {
       return next(new AppError("Authentication required", 401));
     }
