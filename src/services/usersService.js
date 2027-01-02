@@ -215,12 +215,25 @@ const changeMyPasswordService = async (userId, currentPassword, newPassword) => 
   }
   const hashedPassword = await bcrypt.hash(newPassword, 10);
 
+  /*
+  use of tokenVersion?
+  What happens now?
+  1. User logs in → JWT contains tokenVersion: 0.
+  2. User changes password → database increments it to 1.
+  3. The old JWT still contains 0.
+  4. Middleware compares 0 with 1 and rejects the old token with 401.
+  5. User must log in again and receives a new JWT containing 1.
+  */
+
   return prisma.user.update({
     where: {
       user_id: user.user_id,
     },
     data: {
       password: hashedPassword,
+      tokenVersion: {
+        increment: 1, // Increment tokenVersion by 1 to invalidate old JWTs
+      },
     },
     select: {
       user_id: true,

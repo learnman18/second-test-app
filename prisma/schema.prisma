@@ -14,6 +14,7 @@ model User {
   password      String
   profile_image String?
   user_role     String @default("user") //user is default user_role
+  tokenVersion  Int     @default(0)
   stores        Store[]
 }
 
